@@ -20,6 +20,20 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Supabase Authentication and Roles
+
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`, then create users in Supabase Auth. The login form currently uses email and password.
+
+Assign each user's role in trusted Supabase server-side administration as `app_metadata.role` with one of these values:
+
+- `owner`: all current application routes.
+- `admin`: dashboard, cashier, products, inventory, transactions, and reports.
+- `cashier`: dashboard, cashier, transactions, and read-only product catalog.
+
+The application verifies the role from signed Supabase claims. Do not store authorization roles in editable `user_metadata`, and do not expose a Supabase service-role key in the browser. No default account or role is created by the application; users without a recognized role are denied access.
+
+The current POS product and transaction data are still demo data stored in the browser. Route and UI permissions do not replace server-side authorization or database row-level security. Connect protected operations to a server-side data layer and configure RLS before using real business data.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
