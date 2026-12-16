@@ -2,9 +2,21 @@ import { Icon } from "./Icon";
 import type { Sale, StockMovement } from "./PosProvider";
 import { rupiah } from "./PosProvider";
 
-export function SalesTable({ sales, showCustomer = false }: { sales: Sale[]; showCustomer?: boolean }) {
+export function SalesTable({
+  sales,
+  showCustomer = false,
+  selectable = false,
+  selectedIds,
+  onToggleSale,
+}: {
+  sales: Sale[];
+  showCustomer?: boolean;
+  selectable?: boolean;
+  selectedIds?: ReadonlySet<string>;
+  onToggleSale?: (saleId: string) => void;
+}) {
   if (!sales.length) return <div className="table-empty"><span>🧾</span><strong>Belum ada transaksi</strong><small>Transaksi yang selesai akan muncul di sini.</small></div>;
-  return <div className="table-scroll"><table className="data-table sales-table"><thead><tr><th>NO. INVOICE</th>{showCustomer && <th>PELANGGAN</th>}<th>WAKTU</th><th>ITEM</th><th>METODE</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>{sales.map((sale) => <tr key={sale.id}><td className="invoice-number">{sale.id}</td>{showCustomer && <td>{sale.customer}</td>}<td><span className="time-cell"><Icon name="clock" size={14} />{sale.date}</span></td><td>{sale.items} item</td><td><span className="payment-cell">{sale.method === "QRIS" ? "▦" : sale.method === "Tunai" ? "💵" : "🏦"} {sale.method}</span></td><td className="table-price">{rupiah(sale.total)}</td><td><span className="status-pill status-active"><i />Selesai</span></td></tr>)}</tbody></table></div>;
+  return <div className="table-scroll"><table className="data-table sales-table"><thead><tr>{selectable && <th scope="col">PILIH</th>}<th>NO. INVOICE</th>{showCustomer && <th>PELANGGAN</th>}<th>WAKTU</th><th>ITEM</th><th>METODE</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>{sales.map((sale) => <tr key={sale.id}>{selectable && <td><input className="sale-checkbox" type="checkbox" checked={selectedIds?.has(sale.id) ?? false} onChange={() => onToggleSale?.(sale.id)} aria-label={`Pilih transaksi ${sale.id}`} /></td>}<td className="invoice-number">{sale.id}</td>{showCustomer && <td>{sale.customer}</td>}<td><span className="time-cell"><Icon name="clock" size={14} />{sale.date}</span></td><td>{sale.items} item</td><td><span className="payment-cell">{sale.method === "QRIS" ? "▦" : sale.method === "Tunai" ? "💵" : "🏦"} {sale.method}</span></td><td className="table-price">{rupiah(sale.total)}</td><td><span className="status-pill status-active"><i />Selesai</span></td></tr>)}</tbody></table></div>;
 }
 
 export function StockMovementHistory({ movements }: { movements: StockMovement[] }) {

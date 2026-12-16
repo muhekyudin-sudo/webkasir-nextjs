@@ -105,6 +105,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .page-heading h1 span { color: #e9ae56; font-size: 16px; vertical-align: 3px; }
 .page-heading p { margin: 7px 0 0; color: #88948e; font-size: 12px; }
 .date-filter, .select-button, .filter-button, .outline-button, .sort-button { height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 11px; border: 1px solid #e6ebe8; border-radius: 7px; background: #fff; color: #59675f; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.selection-button { height: 34px; padding: 0 10px; border: 1px solid #dfebe4; border-radius: 7px; color: #34775e; background: #fff; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.selection-button:disabled { opacity: .55; cursor: not-allowed; }
+.selected-count { color: #748179; font-size: 10px; white-space: nowrap; }
+.danger-button { min-height: 34px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; border: 0; border-radius: 7px; color: #fff; background: #b94f4a; font-size: 10px; font-weight: 650; white-space: nowrap; }
+.danger-button:hover:not(:disabled) { background: #a83e39; }
+.danger-button:disabled { opacity: .5; cursor: not-allowed; }
 .date-filter svg:first-child { color: #88968e; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; margin-bottom: 18px; }
 .stat-card { min-width: 0; padding: 16px 17px 14px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
@@ -152,6 +158,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .best-name small { color: #9aa59f; font-size: 9px; }
 .best-quantity { color: #34423a; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .best-quantity small { color: #9aa59f; font-size: 9px; font-weight: 450; }
+.best-empty { padding: 18px 0; color: #89958e; font-size: 10px; }
 .panel-link { font-size: 10px; }
 .best-panel > .panel-link { margin-top: 13px; }
 .recent-panel { padding: 17px 18px 5px; }
@@ -240,6 +247,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .table-toolbar { margin-bottom: 14px; }
 .table-toolbar .search-field { max-width: 330px; }
 .table-toolbar .filter-button { margin-left: auto; }
+.transaction-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -2px 0 12px; color: #849088; font-size: 10px; }
+.sale-checkbox { width: 14px; height: 14px; margin: 0; accent-color: var(--green); vertical-align: middle; cursor: pointer; }
+.delete-warning { margin: 0; padding: 12px; border: 1px solid #f1e0dc; border-radius: 7px; color: #8d514b; background: #fff8f6; font-size: 11px; line-height: 1.6; }
+.modal-actions { display: flex; gap: 9px; margin-top: 17px; }
+.modal-actions > button { flex: 1; }
+.modal-actions .outline-button { height: 40px; }
 .table-panel .data-table thead th:first-child, .table-panel .data-table tbody td:first-child { padding-left: 12px; }
 .table-product { display: flex; align-items: center; gap: 9px; }
 .table-product strong { color: #35423c; font-size: 10px; font-weight: 650; }
@@ -398,9 +411,9 @@ select.form-input { appearance: auto; }
   .management-page .page-heading > .primary-button, .management-page .page-heading > .outline-button { min-height: 33px; padding: 0 9px; font-size: 9px; }
   .inventory-alert { font-size: 8px; white-space: nowrap; }
   .table-panel { overflow: hidden; }
-  .table-toolbar { gap: 6px; }
+  .table-toolbar { flex-wrap: wrap; gap: 6px; }
   .table-toolbar .filter-button { padding: 0 8px; font-size: 9px; }
-  .table-toolbar .search-field { max-width: none; }
+  .table-toolbar .search-field { max-width: none; flex-basis: 100%; }
   .data-table { min-width: 610px; }
   .report-grid { grid-template-columns: 1fr; }
   .report-chart { height: 150px; }

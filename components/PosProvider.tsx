@@ -21,6 +21,7 @@ export type Product = {
 export type Sale = {
   id: string;
   date: string;
+  createdAt?: string;
   customer: string;
   items: number;
   total: number;
@@ -71,6 +72,7 @@ type PosContextValue = {
   setCart: Dispatch<SetStateAction<Record<number, number>>>;
   updateQuantity: (productId: number, amount: number) => void;
   completeSale: (method: PaymentMethod, paid: string, discount: string) => { ok: true; invoice: string } | { ok: false };
+  deleteSales: (saleIds: string[]) => void;
   addProduct: (name: string, category: ProductCategory, price: number) => boolean;
   toggleProduct: (productId: number) => void;
   adjustStock: (product: Product, quantity: number, mode: "add" | "subtract", reason: string) => boolean;
@@ -78,13 +80,16 @@ type PosContextValue = {
 
 const PosContext = createContext<PosContextValue | null>(null);
 
-function readStorage<T>(key: string, fallback: T): T {
+function parseStorageValue<T>(value: string | null, fallback: T): T {
   try {
-    const saved = window.localStorage.getItem(key);
-    return saved ? (JSON.parse(saved) as T) : fallback;
+    return value === null ? fallback : (JSON.parse(value) as T);
   } catch {
     return fallback;
   }
+}
+
+function readStorage<T>(key: string, fallback: T): T {
+  return parseStorageValue(window.localStorage.getItem(key), fallback);
 }
 
 export function PosProvider({ children }: { children: ReactNode }) {
@@ -107,6 +112,26 @@ export function PosProvider({ children }: { children: ReactNode }) {
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    const syncStorage = (event: StorageEvent) => {
+      if (event.storageArea !== window.localStorage) return;
+      if (event.key === null || event.key === "saku-products") {
+        setProducts(parseStorageValue(event.newValue, initialProducts));
+      }
+      if (event.key === null || event.key === "saku-sales") {
+        setSales(parseStorageValue(event.newValue, initialSales));
+      }
+      if (event.key === null || event.key === "saku-stock-movements") {
+        setStockMovements(parseStorageValue(event.newValue, []));
+      }
+    };
+
+    window.addEventListener("storage", syncStorage);
+    return () => window.removeEventListener("storage", syncStorage);
+  }, [hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -162,6 +187,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
     setSales((current) => [{
       id: invoice,
       date: now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+      createdAt: now.toISOString(),
       customer: "Pelanggan umum",
       items: cartItems.reduce((sum, item) => sum + item.quantity, 0),
       total,
@@ -183,6 +209,15 @@ export function PosProvider({ children }: { children: ReactNode }) {
     setCart({});
     setNotice(`Transaksi berhasil disimpan · ${invoice}`);
     return { ok: true as const, invoice };
+  };
+
+  const deleteSales = (saleIds: string[]) => {
+    const idsToDelete = new Set(saleIds);
+    const deletedCount = sales.filter((sale) => idsToDelete.has(sale.id)).length;
+    if (!deletedCount) return;
+
+    setSales((current) => current.filter((sale) => !idsToDelete.has(sale.id)));
+    setNotice(`${deletedCount} transaksi berhasil dihapus.`);
   };
 
   const addProduct = (name: string, category: ProductCategory, price: number) => {
@@ -233,7 +268,7 @@ export function PosProvider({ children }: { children: ReactNode }) {
 
   const value = {
     products, sales, stockMovements, cart, notice,
-    paymentMethod, setPaymentMethod, paid, setPaid, discount, setDiscount,
+    paymentMethod, setPaymentMethod, paid, setPaid, discount, setDiscount, deleteSales,
     setNotice, setCart, updateQuantity, completeSale, addProduct, toggleProduct, adjustStock,
   };
 
