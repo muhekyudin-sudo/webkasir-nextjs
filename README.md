@@ -1,50 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Saku Kasir
 
-## Getting Started
+Aplikasi Point of Sale (POS) berbasis Next.js untuk mengelola penjualan, produk, persediaan, dan laporan toko.
 
-First, run the development server:
+## Fitur
+
+- Login dengan email dan kata sandi melalui Supabase Auth.
+- Dashboard dengan ringkasan penjualan, transaksi terbaru, grafik penjualan tujuh hari, dan produk terlaris.
+- Halaman kasir dengan keranjang, diskon transaksi, dan metode pembayaran tunai, transfer, atau QRIS.
+- Pengelolaan katalog produk dan penyesuaian stok dengan alasan.
+- Riwayat transaksi dan laporan penjualan.
+- Owner dan admin dapat memilih serta menghapus transaksi dari riwayat. Penghapusan memengaruhi angka dashboard dan laporan, tetapi tidak menghapus catatan perubahan stok atau mengembalikan stok.
+- Tautan bantuan ke WhatsApp pada sidebar.
+
+## Hak akses
+
+| Halaman/fitur | Owner | Admin | Kasir |
+| --- | :---: | :---: | :---: |
+| Dashboard | Ya | Ya | Ya |
+| Kasir | Ya | Ya | Ya |
+| Katalog produk | Kelola | Kelola | Lihat |
+| Persediaan | Ya | Ya | Tidak |
+| Riwayat transaksi | Lihat dan hapus | Lihat dan hapus | Lihat |
+| Laporan | Ya | Ya | Tidak |
+
+Role diambil dari `app_metadata.role` pada klaim Supabase Auth. Nilai yang didukung: `owner`, `admin`, dan `cashier`.
+
+## Teknologi
+
+- Next.js 16 dengan App Router
+- React 19 dan TypeScript
+- Supabase Auth
+- CSS
+
+## Persiapan
+
+- Node.js 20.9 atau lebih baru
+- npm
+- Proyek Supabase dengan Supabase Auth diaktifkan
+
+Pasang dependency:
+
+```bash
+npm install
+```
+
+Buat file `.env.local` di root proyek dan isi konfigurasi Supabase:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+```
+
+Jangan masukkan nilai rahasia ke Git. Khususnya, `SUPABASE_SERVICE_ROLE_KEY` bersifat rahasia dan tidak boleh digunakan di browser atau dimasukkan ke source code.
+
+Buat akun pengguna di Supabase Auth, lalu tetapkan role menggunakan skrip administrator. Tambahkan `SUPABASE_SERVICE_ROLE_KEY` secara lokal ke `.env.local`, kemudian jalankan:
+
+```powershell
+node --env-file=.env.local .\scripts\set-role.mjs email@example.com owner
+```
+
+Ganti email dan `owner` sesuai akun serta role yang diinginkan (`owner`, `admin`, atau `cashier`). Skrip ini menggunakan service role key; jangan bagikan atau commit file environment.
+
+## Menjalankan aplikasi
+
+Jalankan server pengembangan:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000), lalu masuk menggunakan akun Supabase yang sudah memiliki role.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Perintah lain:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-## Supabase Authentication and Roles
+## Penyimpanan data dan batasan
 
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`, then create users in Supabase Auth. The login form currently uses email and password.
+Supabase saat ini digunakan untuk autentikasi dan verifikasi role. Data produk, transaksi, serta catatan perubahan stok masih berupa data demo yang disimpan di `localStorage` browser, bukan database bersama. Isi keranjang hanya disimpan sementara di memori halaman.
 
-Assign each user's role in trusted Supabase server-side administration as `app_metadata.role` with one of these values:
+Akibatnya:
 
-- `owner`: all current application routes.
-- `admin`: dashboard, cashier, products, inventory, transactions, and reports.
-- `cashier`: dashboard, cashier, transactions, and read-only product catalog.
+- Data hanya tersedia pada profil browser/perangkat tempat data dibuat. Tab lain pada origin yang sama akan mengikuti perubahan, tetapi browser atau perangkat lain tidak tersinkron.
+- Menghapus transaksi bersifat permanen pada penyimpanan browser tersebut. Ringkasan dan grafik yang dihitung dari transaksi tersimpan akan diperbarui, tetapi catatan pergerakan stok tetap ada dan stok tidak dikembalikan.
+- Data contoh awal dan data demo bukan catatan penjualan produksi.
+- Proteksi role pada halaman tidak menggantikan authorization untuk operasi database. Jangan gunakan penyimpanan demo ini sebagai sumber data produksi atau data keuangan resmi.
 
-The application verifies the role from signed Supabase claims. Do not store authorization roles in editable `user_metadata`, and do not expose a Supabase service-role key in the browser. No default account or role is created by the application; users without a recognized role are denied access.
-
-The current POS product and transaction data are still demo data stored in the browser. Route and UI permissions do not replace server-side authorization or database row-level security. Connect protected operations to a server-side data layer and configure RLS before using real business data.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Penyimpanan server-side, database transaksi bersama, sinkronisasi antarperangkat, dan integrasi Google Sheets belum diimplementasikan.
