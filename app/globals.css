@@ -62,7 +62,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .help-icon { width: 24px; height: 24px; margin-bottom: 10px; display: grid; place-items: center; border-radius: 7px; background: #e8f5f0; color: var(--green); font-size: 16px; }
 .help-card strong { font-size: 11px; }
 .help-card p { margin: 5px 0 10px; color: #85918b; font-size: 10px; line-height: 1.5; }
-.help-card button, .text-link, .panel-link { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 10px; font-weight: 700; }
+.help-card a, .help-card button, .text-link, .panel-link { display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 10px; font-weight: 700; }
 .profile-button { width: 100%; display: flex; align-items: center; gap: 9px; padding: 14px 2px 2px; margin-top: 13px; border: 0; border-top: 1px solid var(--line); background: white; text-align: left; color: var(--ink); }
 .profile-avatar, .topbar-avatar { display: grid; place-items: center; border-radius: 50%; color: #fff; background: #d38b68; font-size: 10px; font-weight: 750; }
 .profile-avatar { width: 31px; height: 31px; }

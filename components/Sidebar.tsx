@@ -18,7 +18,7 @@ const items = [
 
 export function Sidebar({ open, onNavigate, user }: { open: boolean; onNavigate: () => void; user: UserIdentity }) {
   const pathname = usePathname();
-  const { products, setNotice } = usePos();
+  const { products } = usePos();
   const lowStock = products.filter((product) => product.active && product.stock <= 5).length;
   const allowedRoutes = getRoleNavigation(user.role);
   const initials = user.displayName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -52,7 +52,7 @@ export function Sidebar({ open, onNavigate, user }: { open: boolean; onNavigate:
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="help-card"><div className="help-icon">✳</div><strong>Butuh bantuan?</strong><p>Tim kami siap membantu operasionalmu.</p><button onClick={() => setNotice("Tim dukungan akan segera membantu Anda.")}>Hubungi support <Icon name="arrow" size={14} /></button></div>
+        <div className="help-card"><div className="help-icon">✳</div><strong>Butuh bantuan?</strong><p>Tim kami siap membantu operasionalmu.</p><a href="https://wa.me/6281615626252" target="_blank" rel="noopener noreferrer" onClick={onNavigate}>Hubungi support <Icon name="arrow" size={14} /></a></div>
         <LogoutButton className="profile-button"><span className="profile-avatar">{initials}</span><span className="profile-info"><strong>{user.displayName}</strong><small>{roleLabels[user.role]}</small></span><Icon name="logout" size={16} /></LogoutButton>
       </div>
     </aside>
